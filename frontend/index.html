@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>YY Gambling &amp; Associates - BetBurger Manager</title>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+<header><div class="header-inner">
+  <img src="/img/Logo2,0.jpg" alt="YY Gambling" class="logo-img"/>
+  <div class="logo-text"><h1>YY Gambling &amp; Associates</h1><span>BetBurger Money Manager</span></div>
+  <nav>
+    <button class="nav-btn active" data-section="dashboard">Dashboard</button>
+    <button class="nav-btn" data-section="historial">Historial</button>
+    <button class="nav-btn" data-section="resumenes">Resúmenes</button>
+    <button class="nav-btn" data-section="casas">Casas</button>
+  </nav>
+</div></header>
+<main>
+<section id="dashboard" class="section active">
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Ganancia Hoy</div><div class="kpi-value" id="kpi-hoy">$0.00</div><div class="kpi-sub" id="kpi-fecha"></div></div>
+    <div class="kpi-card"><div class="kpi-label">Ganancia Semana</div><div class="kpi-value" id="kpi-semana">$0.00</div><div class="kpi-sub" id="kpi-semana-rango"></div></div>
+    <div class="kpi-card"><div class="kpi-label">Ganancia Mes</div><div class="kpi-value" id="kpi-mes">$0.00</div><div class="kpi-sub" id="kpi-mes-label"></div></div>
+    <div class="kpi-card"><div class="kpi-label">Ganancia Año</div><div class="kpi-value" id="kpi-anio">$0.00</div><div class="kpi-sub" id="kpi-anio-label"></div></div>
+    <div class="kpi-card"><div class="kpi-label">Apuestas Hoy</div><div class="kpi-value" id="kpi-total-hoy">0</div><div class="kpi-sub" id="kpi-pendientes-hoy">0 pendientes</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Últimas Apuestas</div>
+    <div class="table-wrap"><table><thead><tr>
+      <th>Apuesta</th><th>Servicio</th><th>Soft</th><th>Sharp</th>
+      <th>Momio S</th><th>Momio Sh</th><th>Monto S</th><th>Monto Sh</th>
+      <th>%</th><th>Estado</th><th>Acciones</th>
+    </tr></thead><tbody id="tbody-dashboard"></tbody></table></div>
+  </div>
+</section>
+<section id="historial" class="section">
+  <div class="panel"><div class="panel-title">Historial de Apuestas</div><div id="historial-container"></div></div>
+</section>
+<section id="resumenes" class="section">
+  <div class="panel">
+    <div class="panel-title">Resúmenes</div>
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="semanal">Semanal</button>
+      <button class="tab-btn" data-tab="mensual">Mensual</button>
+      <button class="tab-btn" data-tab="anual">Anual</button>
+    </div>
+    <div id="tab-semanal" class="tab-content active"><div id="semanal-container"></div></div>
+    <div id="tab-mensual" class="tab-content"><div id="mensual-container"></div></div>
+    <div id="tab-anual"   class="tab-content"><div id="anual-container"></div></div>
+  </div>
+</section>
+<section id="casas" class="section">
+  <div class="panel">
+    <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>Casas de Apuestas</span>
+      <button class="btn btn-gold" id="btn-nueva-casa">+ Nueva Casa</button>
+    </div>
+    <div id="casas-container"></div>
+  </div>
+</section>
+</main>
+<button class="fab" id="fab-new" title="Nueva Apuesta">+</button>
+<div class="modal-overlay" id="modal-apuesta">
+  <div class="modal"><div class="modal-header"><span id="modal-apuesta-title">Nueva Apuesta</span><button class="modal-close" data-close="modal-apuesta">&#x2715;</button></div>
+  <div class="modal-body"><form id="form-apuesta"><input type="hidden" id="f-id"/>
+    <div class="form-grid">
+      <div class="form-group full"><label>Servicio</label><select id="f-servicio"><option value="betburger">BetBurger</option><option value="surebetsmx">SureBetsMX</option></select></div>
+      <div class="form-group full"><label>Nombre del Evento</label><input type="text" id="f-nombre" placeholder="Ej: Real Madrid vs Barcelona" required/></div>
+      <div class="form-group"><label>Casa Soft</label><select id="f-soft"></select></div>
+      <div class="form-group"><label>Casa Sharp</label><select id="f-sharp"></select></div>
+      <div class="form-group"><label>Momio Soft</label><input type="number" id="f-momio-soft" step="0.001" min="1.001" placeholder="2.100" required/></div>
+      <div class="form-group"><label>Momio Sharp</label><input type="number" id="f-momio-sharp" step="0.001" min="1.001" placeholder="2.050" required/></div>
+      <div class="form-group"><label>Monto Soft ($)</label><input type="number" id="f-monto-soft" step="0.01" min="0.01" placeholder="1000.00" required/></div>
+      <div class="form-group"><label>Monto Sharp ($)</label><input type="number" id="f-monto-sharp" step="0.01" min="0.01" placeholder="980.00" required/></div>
+      <div class="form-group"><label>% Ganancia (auto)</label><input type="number" id="f-porcentaje" step="0.001" readonly style="opacity:0.7"/></div>
+      <div class="form-group"><label>Fecha</label><input type="date" id="f-fecha-real" required/></div>
+      <div class="preview-box full">
+        <div class="preview-item"><span>Si gana Soft:</span><strong id="prev-soft">$0.00</strong></div>
+        <div class="preview-item"><span>Si gana Sharp:</span><strong id="prev-sharp">$0.00</strong></div>
+        <div class="preview-item"><span>Inversión total:</span><strong id="prev-inversion">$0.00</strong></div>
+      </div>
+      <div class="recalc-toggle full" id="recalc-toggle" style="display:none;">
+        <label class="toggle-label"><input type="checkbox" id="toggle-recalc" checked/><span id="toggle-recalc-label">Recalcular automáticamente</span></label>
+      </div>
+      <div class="form-group"><label>Ganancia Soft ($)</label><input type="number" id="f-gan-soft" step="0.01" placeholder="0.00"/></div>
+      <div class="form-group"><label>Ganancia Sharp ($)</label><input type="number" id="f-gan-sharp" step="0.01" placeholder="0.00"/></div>
+      <div class="form-actions full"><button type="button" class="btn btn-ghost" data-close="modal-apuesta">Cancelar</button><button type="submit" class="btn btn-gold" id="btn-guardar-apuesta">Guardar</button></div>
+    </div>
+  </form></div></div>
+</div>
+<div class="modal-overlay" id="modal-resultado">
+  <div class="modal modal-sm"><div class="modal-header"><span>Registrar Resultado</span><button class="modal-close" data-close="modal-resultado">&#x2715;</button></div>
+  <div class="modal-body">
+    <p id="resultado-apuesta-info" style="text-align:center;margin-bottom:1.2rem;color:var(--cream-muted)"></p>
+    <div class="resultado-btns">
+      <button class="btn btn-soft" id="btn-gano-soft">Ganó Soft<br/><small id="resultado-soft-casa"></small><br/><strong id="resultado-soft-amt"></strong></button>
+      <button class="btn btn-sharp" id="btn-gano-sharp">Ganó Sharp<br/><small id="resultado-sharp-casa"></small><br/><strong id="resultado-sharp-amt"></strong></button>
+    </div>
+    <div style="text-align:center;margin-top:1rem;"><button class="btn btn-ghost btn-sm" id="btn-reset-resultado">&#x21A9; Marcar Pendiente</button></div>
+  </div></div>
+</div>
+<div class="modal-overlay" id="modal-confirmar">
+  <div class="modal modal-xs"><div class="modal-header"><span>Confirmar eliminación</span><button class="modal-close" data-close="modal-confirmar">&#x2715;</button></div>
+  <div class="modal-body"><p style="text-align:center;margin-bottom:1.4rem;">Esta acción no se puede deshacer.</p>
+  <div class="form-actions"><button class="btn btn-ghost" data-close="modal-confirmar">Cancelar</button><button class="btn btn-danger" id="btn-confirmar-eliminar">Eliminar</button></div>
+  </div></div>
+</div>
+<div class="modal-overlay" id="modal-casa">
+  <div class="modal modal-xs"><div class="modal-header"><span id="modal-casa-title">Nueva Casa</span><button class="modal-close" data-close="modal-casa">&#x2715;</button></div>
+  <div class="modal-body"><form id="form-casa"><input type="hidden" id="fc-id"/>
+    <div class="form-grid">
+      <div class="form-group full"><label>Nombre de la Casa</label><input type="text" id="fc-nombre" placeholder="Ej: Pinnacle" required/></div>
+      <div class="form-group full"><label>Saldo ($)</label><input type="number" id="fc-saldo" step="0.01" min="0" placeholder="5000.00" required/></div>
+      <div class="form-actions full"><button type="button" class="btn btn-ghost" data-close="modal-casa">Cancelar</button><button type="submit" class="btn btn-gold">Guardar</button></div>
+    </div>
+  </form></div></div>
+</div>
+<div id="toast-container"></div>
+<script src="/static/app.js?v=1794421167"></script>
+</body>
+</html>
