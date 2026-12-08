@@ -2,66 +2,154 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Surebet Calculator (Estilo BetBurger)</title>
   <style>
-    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
-    body { margin: 0; padding: 16px; background: #eef2f6; color: #1f2937; font-size: 13px; }
-    .box { max-width: 980px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { margin: 0; padding: 8px; background: #e5ebf1; color: #1f2937; font-size: 13px; }
+    .box { max-width: 980px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 
     /* Cabecera estilo BetBurger */
-    .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #3b6998; color: #fff; padding: 8px 12px; }
-    .roi-badge { background: #1f456e; padding: 5px 10px; border-radius: 3px; font-weight: bold; font-size: 16px; }
+    .top-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #3b6998; color: #fff; padding: 8px 10px; }
+    .roi-badge { background: #1c3f63; padding: 6px 10px; border-radius: 4px; font-weight: 800; font-size: 16px; letter-spacing: .2px; white-space: nowrap; }
     .roi-badge.neg { background: #991b1b; }
     .roi-badge.warn { background: #92400e; }
-    .event-inputs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 240px; }
-    .event-inputs input { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); color: #fff; padding: 5px 8px; border-radius: 3px; font-size: 12px; }
-    .event-inputs input::placeholder { color: rgba(255,255,255,.75); }
-    .event-title { flex: 1.5; min-width: 180px; font-weight: bold; }
-    .event-sub { flex: 1; min-width: 140px; }
 
-    /* Encabezados de columnas */
-    .cols-header { display: grid; grid-template-columns: 120px 1fr 78px 62px 72px 98px 70px 85px; gap: 6px; padding: 6px 10px 2px; font-size: 11px; color: #475569; font-weight: bold; background: #f8fafc; }
+    .top-actions { display: flex; gap: 6px; margin-left: auto; }
+    .event-inputs { display: flex; gap: 6px; width: 100%; }
+    .event-inputs input {
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.32);
+      color: #fff; padding: 6px 8px; border-radius: 4px; font-size: 13px; height: 32px;
+    }
+    .event-inputs input::placeholder { color: rgba(255,255,255,.78); }
+    .event-title { flex: 1.4; font-weight: 700; min-width: 0; }
+    .event-sub { flex: 1; min-width: 0; }
+
+    @media (min-width: 769px) {
+      .event-inputs { width: auto; flex: 1; order: 2; }
+      .top-actions { order: 3; margin-left: 0; }
+    }
+
+    /* Encabezados de columnas (Solo Escritorio) */
+    .cols-header {
+      display: grid;
+      grid-template-columns: 125px 1fr 78px 62px 68px 100px 54px 86px;
+      gap: 6px; padding: 6px 10px 4px; font-size: 11px; color: #475569;
+      font-weight: 700; background: #f8fafc; border-bottom: 1px solid #cbd5e1;
+    }
     .right { text-align: right; }
     .center { text-align: center; }
 
-    /* Filas de apuestas */
-    .row { display: grid; grid-template-columns: 120px 1fr 78px 62px 72px 98px 70px 85px; gap: 6px; align-items: center; padding: 7px 10px; background: #dff2d8; border-top: 1px solid #c6e4bc; }
-    .row:nth-child(even) { background: #eaf7e6; }
-    .row.loss-row { background: #fee2e2; border-top-color: #fecaca; }
-
-    input[type="text"], input[type="number"], select {
-      height: 28px; padding: 2px 6px; border: 1px solid #94a3b8; border-radius: 3px;
-      background: #fff; color: #111827; font-size: 12px; width: 100%;
+    /* Filas / Tarjetas por Selección */
+    .row {
+      display: grid;
+      grid-template-columns: 125px 1fr 78px 62px 68px 100px 54px 86px;
+      gap: 6px; align-items: center;
+      padding: 7px 10px; background: #dff2d8; border-bottom: 1px solid #bfdcb5;
     }
-    input[type="text"][inputmode="decimal"], input[type="number"] { text-align: right; font-weight: bold; }
+    .row:nth-child(even) { background: #eaf7e6; }
+    .row.loss-row { background: #fee2e2; border-bottom-color: #fecaca; }
+
+    .cell-label { display: none; font-size: 10px; font-weight: 700; color: #4b5563; text-transform: uppercase; margin-bottom: 2px; }
+
+    input[type="text"], select {
+      height: 30px; padding: 2px 6px; border: 1px solid #94a3b8; border-radius: 4px;
+      background: #fff; color: #111827; font-size: 13px; width: 100%;
+    }
+    input[type="text"][inputmode="decimal"] { text-align: right; font-weight: 700; }
     input:focus, select:focus { outline: 2px solid #2563eb; border-color: #2563eb; }
 
-    .sel-name { font-weight: bold; }
-    .eff-odds { font-weight: bold; font-family: monospace; font-size: 12px; text-align: right; color: #0f172a; }
-    .profit-val { font-weight: bold; text-align: right; font-size: 13px; }
+    .sel-wrap { display: flex; align-items: center; gap: 4px; }
+    .sel-name { font-weight: 700; }
+    .eff-odds { font-weight: 700; font-family: monospace; font-size: 13px; text-align: right; color: #0f172a; line-height: 30px; }
+    .profit-val { font-weight: 800; text-align: right; font-size: 14px; line-height: 30px; }
     .profit-val.pos { color: #15803d; }
     .profit-val.neg { color: #b91c1c; }
 
-    .btn-del { background: transparent; border: none; color: #64748b; cursor: pointer; font-weight: bold; font-size: 14px; padding: 2px 4px; }
-    .btn-del:hover { color: #dc2626; }
+    .fix-wrap { display: flex; align-items: center; justify-content: center; height: 30px; }
+    .fix-wrap input[type="radio"] { width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer; margin: 0; }
 
-    /* Barra inferior de controles */
-    .bottom-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; background: #e2e8f0; border-top: 1px solid #cbd5e1; }
-    .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .ctrl-group label { display: inline-flex; align-items: center; gap: 4px; font-weight: bold; color: #334155; cursor: pointer; }
-    .small-num { width: 72px !important; }
+    .btn-del {
+      background: rgba(0,0,0,.06); border: none; border-radius: 3px; color: #475569;
+      cursor: pointer; font-weight: 700; font-size: 15px; width: 24px; height: 28px; flex-shrink: 0;
+    }
+    .btn-del:hover { color: #dc2626; background: rgba(220,38,38,.12); }
+
+    /* Barra inferior estilo BetBurger */
+    .bottom-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 9px 10px; background: #dde4ec;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 6px; }
+    .auto-lbl { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: #1e293b; cursor: pointer; user-select: none; }
+    .auto-lbl input[type="checkbox"] { width: 17px; height: 17px; accent-color: #2563eb; margin: 0; }
+
+    .small-num { width: 64px !important; }
     .total-num { width: 92px !important; }
-    .curr-sel { width: 74px !important; }
+    .curr-sel { width: 72px !important; font-weight: 700; }
 
-    button.btn { height: 28px; padding: 0 10px; border: 1px solid #94a3b8; border-radius: 3px; background: #fff; color: #1e293b; font-weight: bold; font-size: 12px; cursor: pointer; }
-    button.btn:hover { background: #f1f5f9; }
+    button.btn {
+      height: 30px; padding: 0 11px; border: 1px solid #94a3b8; border-radius: 4px;
+      background: #fff; color: #1e293b; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    button.btn:active { transform: translateY(1px); }
     button.btn.primary { background: #2563eb; border-color: #1d4ed8; color: #fff; }
-    button.btn.primary:hover { background: #1d4ed8; }
+    button.btn.top-btn { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.35); color: #fff; }
 
-    @media (max-width: 760px) {
+    /* Diseño Móvil Compacto e Intuitivo (<= 768px) */
+    @media (max-width: 768px) {
+      body { padding: 4px; }
       .cols-header { display: none; }
-      .row { grid-template-columns: 1fr 1fr; }
+      .cell-label { display: block; }
+
+      /* Tarjeta de 6 columnas lógicas en 3 filas compactas por selección */
+      .row {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px 5px;
+        padding: 9px 8px;
+        border-bottom: 2px solid #b5d4aa;
+      }
+      .row.loss-row { border-bottom-color: #fca5a5; }
+
+      /* Fila 1 de la tarjeta: Selección (3 cols) + Casa (3 cols) */
+      .c-sel  { grid-column: span 3; }
+      .c-book { grid-column: span 3; }
+
+      /* Fila 2 de la tarjeta: Cuota (2 cols) + Com % (2 cols) + Efec. (2 cols) */
+      .c-odds { grid-column: span 2; }
+      .c-comm { grid-column: span 2; }
+      .c-eff  { grid-column: span 2; }
+
+      /* Fila 3 de la tarjeta: Apuesta (3 cols) + Fijar (1 col) + Beneficio (2 cols) */
+      .c-stake { grid-column: span 3; }
+      .c-fix   { grid-column: span 1; text-align: center; }
+      .c-prof  { grid-column: span 2; text-align: right; }
+
+      .c-eff .eff-odds {
+        background: rgba(255,255,255,.55);
+        border: 1px solid rgba(148,163,184,.5);
+        border-radius: 4px;
+        padding: 0 6px;
+        height: 32px;
+        line-height: 30px;
+      }
+
+      .c-prof .profit-val {
+        background: rgba(255,255,255,.65);
+        border-radius: 4px;
+        padding: 0 6px;
+        height: 32px;
+        line-height: 32px;
+        font-size: 14px;
+      }
+
+      input[type="text"], select, button.btn { height: 32px; font-size: 14px; }
+      .fix-wrap { height: 32px; }
+
+      /* Barra inferior en 2 filas limpias */
+      .bottom-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+      .ctrl-group { justify-content: space-between; width: 100%; }
+      .total-num { flex: 1; width: auto !important; }
     }
   </style>
 </head>
@@ -70,20 +158,20 @@
     <!-- Cabecera -->
     <div class="top-bar">
       <div id="roiBadge" class="roi-badge" title="Porcentaje teórico calculado solo a partir de las cuotas">0.00%</div>
-      <div class="event-inputs">
-        <input type="text" id="eventName" class="event-title" placeholder="Nombre del evento (ej. Roan United - ZESCO United)" />
-        <input type="text" id="leagueName" class="event-sub" placeholder="Liga / Nota (opcional)" />
+      <div class="top-actions">
+        <button class="btn top-btn" onclick="addLeg()">+ Vía</button>
+        <button class="btn top-btn" onclick="copyText()" id="copyBtn">Copiar</button>
       </div>
-      <div class="ctrl-group">
-        <button class="btn" onclick="addLeg()">+ Vía</button>
-        <button class="btn" onclick="copyText()" id="copyBtn">Copiar</button>
+      <div class="event-inputs">
+        <input type="text" id="eventName" class="event-title" placeholder="Evento (ej. Roan United - ZESCO)" />
+        <input type="text" id="leagueName" class="event-sub" placeholder="Liga / Mercado" />
       </div>
     </div>
 
-    <!-- Encabezados -->
+    <!-- Encabezados Escritorio -->
     <div class="cols-header">
       <div>Selección</div>
-      <div>Casa / Nombre</div>
+      <div>Casa / Nota</div>
       <div class="right">Cuota</div>
       <div class="right">Com. %</div>
       <div class="right">Efec.</div>
@@ -92,30 +180,31 @@
       <div class="right">Beneficio</div>
     </div>
 
-    <!-- Filas -->
+    <!-- Filas / Tarjetas -->
     <div id="legsContainer"></div>
 
     <!-- Controles inferiores -->
     <div class="bottom-bar">
       <div class="ctrl-group">
-        <label>
+        <label class="auto-lbl">
           <input type="checkbox" id="autoBalance" checked onchange="onAutoChange()" />
           Auto
         </label>
-
-        <span style="margin-left:6px; font-weight:bold; color:#334155;">Redondear a:</span>
-        <input type="text" inputmode="decimal" id="roundStep" class="small-num" value="1" oninput="onRoundInput()" title="Ej. 0.5, 1, 5, 10, 100" />
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="font-weight:700; color:#334155;">Redondear a:</span>
+          <input type="text" inputmode="decimal" id="roundStep" class="small-num" value="1" oninput="onRoundInput()" placeholder="1" />
+        </div>
       </div>
 
       <div class="ctrl-group">
-        <input type="text" inputmode="decimal" id="totalStake" class="total-num" value="1000" oninput="onTotalInput()" title="Monto total" />
+        <input type="text" inputmode="decimal" id="totalStake" class="total-num" value="1000" oninput="onTotalInput()" placeholder="Total" />
         <select id="currency" class="curr-sel" onchange="recalc()">
           <option value="MXN" selected>MXN</option>
           <option value="USD">USD</option>
           <option value="EUR">EUR</option>
           <option value="$">$</option>
         </select>
-        <button class="btn primary" onclick="forceBalance()" title="Igualar ganancias según el monto total o la fila fijada">Igualar</button>
+        <button class="btn primary" onclick="forceBalance()">Igualar</button>
       </div>
     </div>
   </div>
@@ -379,27 +468,50 @@
         const profit = (l.stake || 0) * eff - totalStake;
         return `
           <div id="row-${l.id}" class="row${profit < -0.005 ? ' loss-row' : ''}">
-            <div style="display:flex; align-items:center; gap:4px;">
-              ${legs.length > 2 ? `<button class="btn-del" onclick="removeLeg(${l.id})" title="Quitar">×</button>` : ''}
-              <input type="text" class="sel-name" value="${esc(l.sel)}" oninput="onTextField(${l.id}, 'sel', this.value)" placeholder="Selección" />
+            <div class="c-sel">
+              <div class="cell-label">Selección</div>
+              <div class="sel-wrap">
+                ${legs.length > 2 ? `<button class="btn-del" onclick="removeLeg(${l.id})" title="Quitar">×</button>` : ''}
+                <input type="text" class="sel-name" value="${esc(l.sel)}" oninput="onTextField(${l.id}, 'sel', this.value)" placeholder="Selección" />
+              </div>
             </div>
-            <div>
-              <input type="text" value="${esc(l.bookie)}" oninput="onTextField(${l.id}, 'bookie', this.value)" placeholder="Casa / Nota" />
+
+            <div class="c-book">
+              <div class="cell-label">Casa / Nota</div>
+              <input type="text" value="${esc(l.bookie)}" oninput="onTextField(${l.id}, 'bookie', this.value)" placeholder="Casa" />
             </div>
-            <div>
+
+            <div class="c-odds">
+              <div class="cell-label right">Cuota</div>
               <input type="text" inputmode="decimal" id="odds-${l.id}" value="${esc(l.oddsRaw)}" oninput="onOddsChange(${l.id}, this.value)" />
             </div>
-            <div>
+
+            <div class="c-comm">
+              <div class="cell-label right">Com. %</div>
               <input type="text" inputmode="decimal" id="comm-${l.id}" value="${esc(l.commRaw)}" oninput="onCommChange(${l.id}, this.value)" placeholder="0" />
             </div>
-            <div id="eff-${l.id}" class="eff-odds">${eff.toFixed(3)}</div>
-            <div>
+
+            <div class="c-eff">
+              <div class="cell-label right">Efec.</div>
+              <div id="eff-${l.id}" class="eff-odds">${eff.toFixed(3)}</div>
+            </div>
+
+            <div class="c-stake">
+              <div class="cell-label right">Apuesta</div>
               <input type="text" inputmode="decimal" id="stake-${l.id}" value="${esc(l.stakeRaw)}" oninput="onStakeChange(${l.id}, this.value)" />
             </div>
-            <div class="center">
-              <input type="radio" name="fixedLeg" ${l.fixed ? 'checked' : ''} onclick="toggleFixed(${l.id})" title="Fijar esta apuesta" />
+
+            <div class="c-fix">
+              <div class="cell-label center">Fijar</div>
+              <div class="fix-wrap">
+                <input type="radio" name="fixedLeg" ${l.fixed ? 'checked' : ''} onclick="toggleFixed(${l.id})" title="Fijar esta apuesta" />
+              </div>
             </div>
-            <div id="prof-${l.id}" class="profit-val ${profit >= 0 ? 'pos' : 'neg'}">${profit >= 0 ? '+' : ''}${profit.toFixed(2)}</div>
+
+            <div class="c-prof">
+              <div class="cell-label right">Beneficio</div>
+              <div id="prof-${l.id}" class="profit-val ${profit >= 0 ? 'pos' : 'neg'}">${profit >= 0 ? '+' : ''}${profit.toFixed(2)}</div>
+            </div>
           </div>
         `;
       }).join('');
