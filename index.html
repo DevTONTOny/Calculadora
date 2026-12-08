@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surebet Calculator (Estilo BetBurger)</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; padding: 16px; background: #eef2f6; color: #1f2937; font-size: 13px; }
+    .box { max-width: 980px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+
+    /* Cabecera estilo BetBurger */
+    .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #3b6998; color: #fff; padding: 8px 12px; }
+    .roi-badge { background: #1f456e; padding: 5px 10px; border-radius: 3px; font-weight: bold; font-size: 16px; }
+    .roi-badge.neg { background: #991b1b; }
+    .roi-badge.warn { background: #92400e; }
+    .event-inputs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 240px; }
+    .event-inputs input { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); color: #fff; padding: 5px 8px; border-radius: 3px; font-size: 12px; }
+    .event-inputs input::placeholder { color: rgba(255,255,255,.75); }
+    .event-title { flex: 1.5; min-width: 180px; font-weight: bold; }
+    .event-sub { flex: 1; min-width: 140px; }
+
+    /* Encabezados de columnas */
+    .cols-header { display: grid; grid-template-columns: 120px 1fr 78px 62px 72px 98px 70px 85px; gap: 6px; padding: 6px 10px 2px; font-size: 11px; color: #475569; font-weight: bold; background: #f8fafc; }
+    .right { text-align: right; }
+    .center { text-align: center; }
+
+    /* Filas de apuestas */
+    .row { display: grid; grid-template-columns: 120px 1fr 78px 62px 72px 98px 70px 85px; gap: 6px; align-items: center; padding: 7px 10px; background: #dff2d8; border-top: 1px solid #c6e4bc; }
+    .row:nth-child(even) { background: #eaf7e6; }
+    .row.loss-row { background: #fee2e2; border-top-color: #fecaca; }
+
+    input[type="text"], input[type="number"], select {
+      height: 28px; padding: 2px 6px; border: 1px solid #94a3b8; border-radius: 3px;
+      background: #fff; color: #111827; font-size: 12px; width: 100%;
+    }
+    input[type="text"][inputmode="decimal"], input[type="number"] { text-align: right; font-weight: bold; }
+    input:focus, select:focus { outline: 2px solid #2563eb; border-color: #2563eb; }
+
+    .sel-name { font-weight: bold; }
+    .eff-odds { font-weight: bold; font-family: monospace; font-size: 12px; text-align: right; color: #0f172a; }
+    .profit-val { font-weight: bold; text-align: right; font-size: 13px; }
+    .profit-val.pos { color: #15803d; }
+    .profit-val.neg { color: #b91c1c; }
+
+    .btn-del { background: transparent; border: none; color: #64748b; cursor: pointer; font-weight: bold; font-size: 14px; padding: 2px 4px; }
+    .btn-del:hover { color: #dc2626; }
+
+    /* Barra inferior de controles */
+    .bottom-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; background: #e2e8f0; border-top: 1px solid #cbd5e1; }
+    .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .ctrl-group label { display: inline-flex; align-items: center; gap: 4px; font-weight: bold; color: #334155; cursor: pointer; }
+    .small-num { width: 72px !important; }
+    .total-num { width: 92px !important; }
+    .curr-sel { width: 74px !important; }
+
+    button.btn { height: 28px; padding: 0 10px; border: 1px solid #94a3b8; border-radius: 3px; background: #fff; color: #1e293b; font-weight: bold; font-size: 12px; cursor: pointer; }
+    button.btn:hover { background: #f1f5f9; }
+    button.btn.primary { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+    button.btn.primary:hover { background: #1d4ed8; }
+
+    @media (max-width: 760px) {
+      .cols-header { display: none; }
+      .row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <!-- Cabecera -->
+    <div class="top-bar">
+      <div id="roiBadge" class="roi-badge" title="Porcentaje teórico calculado solo a partir de las cuotas">0.00%</div>
+      <div class="event-inputs">
+        <input type="text" id="eventName" class="event-title" placeholder="Nombre del evento (ej. Roan United - ZESCO United)" />
+        <input type="text" id="leagueName" class="event-sub" placeholder="Liga / Nota (opcional)" />
+      </div>
+      <div class="ctrl-group">
+        <button class="btn" onclick="addLeg()">+ Vía</button>
+        <button class="btn" onclick="copyText()" id="copyBtn">Copiar</button>
+      </div>
+    </div>
+
+    <!-- Encabezados -->
+    <div class="cols-header">
+      <div>Selección</div>
+      <div>Casa / Nombre</div>
+      <div class="right">Cuota</div>
+      <div class="right">Com. %</div>
+      <div class="right">Efec.</div>
+      <div class="right">Apuesta</div>
+      <div class="center">Fijar</div>
+      <div class="right">Beneficio</div>
+    </div>
+
+    <!-- Filas -->
+    <div id="legsContainer"></div>
+
+    <!-- Controles inferiores -->
+    <div class="bottom-bar">
+      <div class="ctrl-group">
+        <label>
+          <input type="checkbox" id="autoBalance" checked onchange="onAutoChange()" />
+          Auto
+        </label>
+
+        <span style="margin-left:6px; font-weight:bold; color:#334155;">Redondear a:</span>
+        <input type="text" inputmode="decimal" id="roundStep" class="small-num" value="1" oninput="onRoundInput()" title="Ej. 0.5, 1, 5, 10, 100" />
+      </div>
+
+      <div class="ctrl-group">
+        <input type="text" inputmode="decimal" id="totalStake" class="total-num" value="1000" oninput="onTotalInput()" title="Monto total" />
+        <select id="currency" class="curr-sel" onchange="recalc()">
+          <option value="MXN" selected>MXN</option>
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="$">$</option>
+        </select>
+        <button class="btn primary" onclick="forceBalance()" title="Igualar ganancias según el monto total o la fila fijada">Igualar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let legs = [
+      { id: 1, sel: 'Opción 1', bookie: '', odds: 2.15, oddsRaw: '2.15', comm: 0, commRaw: '0', stake: 500, stakeRaw: '500', fixed: false },
+      { id: 2, sel: 'Opción 2', bookie: '', odds: 2.05, oddsRaw: '2.05', comm: 0, commRaw: '0', stake: 500, stakeRaw: '500', fixed: false }
+    ];
+    let nextId = 3;
+
+    function parseDec(val) {
+      if (typeof val === 'number') return isFinite(val) ? val : 0;
+      const clean = String(val).trim().replace(',', '.');
+      const n = parseFloat(clean);
+      return isFinite(n) ? n : 0;
+    }
+
+    function fmtNum(n) {
+      if (!isFinite(n)) return '0';
+      const rounded = Math.round(n * 10000) / 10000;
+      return String(rounded);
+    }
+
+    function effectiveOdds(leg) {
+      const c = Math.max(0, Math.min(99.99, leg.comm || 0)) / 100;
+      const eff = 1 + (leg.odds - 1) * (1 - c);
+      return eff > 1 ? eff : leg.odds;
+    }
+
+    // Porcentaje de surebet puro basado únicamente en las cuotas efectivas
+    function getOddsSurebetPct() {
+      const allValid = legs.every(l => effectiveOdds(l) > 1);
+      if (!allValid || legs.length < 2) return null;
+      const invSum = legs.reduce((s, l) => s + (1 / effectiveOdds(l)), 0);
+      if (invSum <= 0) return null;
+      return ((1 / invSum) - 1) * 100;
+    }
+
+    function roundStake(val, step) {
+      if (!step || step <= 0) {
+        return Math.round(val * 100) / 100;
+      }
+      const r = Math.round(val / step) * step;
+      return Math.round(r * 10000) / 10000;
+    }
+
+    function addLeg() {
+      if (legs.length >= 6) return;
+      legs.push({
+        id: nextId++,
+        sel: 'Opción ' + (legs.length + 1),
+        bookie: '',
+        odds: 2.0,
+        oddsRaw: '2.0',
+        comm: 0,
+        commRaw: '0',
+        stake: 0,
+        stakeRaw: '0',
+        fixed: false
+      });
+      if (document.getElementById('autoBalance').checked) {
+        recalc(true);
+      } else {
+        render();
+      }
+    }
+
+    function removeLeg(id) {
+      if (legs.length <= 2) return;
+      legs = legs.filter(l => l.id !== id);
+      if (document.getElementById('autoBalance').checked) {
+        recalc(true);
+      } else {
+        render();
+      }
+    }
+
+    function onAutoChange() {
+      if (document.getElementById('autoBalance').checked) {
+        recalc(true);
+      } else {
+        updateSummaryOnly();
+      }
+    }
+
+    function onRoundInput() {
+      if (document.getElementById('autoBalance').checked) {
+        recalc(true);
+      } else {
+        updateSummaryOnly();
+      }
+    }
+
+    function onTotalInput() {
+      const fixedLeg = legs.find(l => l.fixed);
+      if (fixedLeg) fixedLeg.fixed = false;
+      document.getElementById('autoBalance').checked = true;
+      recalc(true);
+    }
+
+    function forceBalance() {
+      document.getElementById('autoBalance').checked = true;
+      recalc(true);
+    }
+
+    function toggleFixed(id) {
+      const target = legs.find(l => l.id === id);
+      if (!target) return;
+      const wasFixed = target.fixed;
+      legs.forEach(l => l.fixed = false);
+      if (!wasFixed) {
+        target.fixed = true;
+        document.getElementById('autoBalance').checked = true;
+      }
+      recalc(true);
+    }
+
+    function onOddsChange(id, rawVal) {
+      const leg = legs.find(l => l.id === id);
+      if (!leg) return;
+      leg.oddsRaw = rawVal;
+      leg.odds = parseDec(rawVal);
+
+      if (document.getElementById('autoBalance').checked) {
+        recalc(false);
+      } else {
+        updateRowEffAndProfit(leg);
+        updateSummaryOnly();
+      }
+    }
+
+    function onCommChange(id, rawVal) {
+      const leg = legs.find(l => l.id === id);
+      if (!leg) return;
+      leg.commRaw = rawVal;
+      leg.comm = parseDec(rawVal);
+
+      if (document.getElementById('autoBalance').checked) {
+        recalc(false);
+      } else {
+        updateRowEffAndProfit(leg);
+        updateSummaryOnly();
+      }
+    }
+
+    function onStakeChange(id, rawVal) {
+      const leg = legs.find(l => l.id === id);
+      if (!leg) return;
+      leg.stakeRaw = rawVal;
+      leg.stake = parseDec(rawVal);
+
+      if (leg.fixed && document.getElementById('autoBalance').checked) {
+        recalc(false);
+      } else {
+        document.getElementById('autoBalance').checked = false;
+        const totalNow = legs.reduce((s, x) => s + (x.stake || 0), 0);
+        const totInput = document.getElementById('totalStake');
+        if (document.activeElement !== totInput) {
+          totInput.value = fmtNum(totalNow);
+        }
+        updateRowEffAndProfit(leg);
+        updateSummaryOnly();
+      }
+    }
+
+    function onTextField(id, prop, val) {
+      const leg = legs.find(l => l.id === id);
+      if (leg) leg[prop] = val;
+    }
+
+    function recalc(syncInputs = true) {
+      const auto = document.getElementById('autoBalance').checked;
+      const step = parseDec(document.getElementById('roundStep').value);
+      const totalInput = parseDec(document.getElementById('totalStake').value);
+
+      const allValid = legs.every(l => l.odds > 1);
+      const invSum = legs.reduce((s, l) => s + (l.odds > 1 ? 1 / effectiveOdds(l) : 0), 0);
+
+      if (auto && allValid && invSum > 0) {
+        const fixedLeg = legs.find(l => l.fixed);
+        if (fixedLeg) {
+          const targetReturn = (fixedLeg.stake || 0) * effectiveOdds(fixedLeg);
+          legs.forEach(l => {
+            if (!l.fixed) {
+              const raw = targetReturn / effectiveOdds(l);
+              const val = roundStake(raw, step);
+              l.stake = val;
+              l.stakeRaw = fmtNum(val);
+            }
+          });
+          const newTotal = legs.reduce((s, l) => s + (l.stake || 0), 0);
+          const totEl = document.getElementById('totalStake');
+          if (document.activeElement !== totEl) {
+            totEl.value = fmtNum(newTotal);
+          }
+        } else if (totalInput > 0) {
+          legs.forEach(l => {
+            const raw = (totalInput * (1 / effectiveOdds(l))) / invSum;
+            const val = roundStake(raw, step);
+            l.stake = val;
+            l.stakeRaw = fmtNum(val);
+          });
+        }
+      }
+
+      if (syncInputs) {
+        render();
+      } else {
+        legs.forEach(l => {
+          const sEl = document.getElementById('stake-' + l.id);
+          if (sEl && document.activeElement !== sEl) {
+            sEl.value = l.stakeRaw;
+          }
+          updateRowEffAndProfit(l);
+        });
+        updateSummaryOnly();
+      }
+    }
+
+    function updateRowEffAndProfit(leg) {
+      const totalStake = legs.reduce((s, x) => s + (x.stake || 0), 0);
+      const eff = effectiveOdds(leg);
+      const profit = (leg.stake || 0) * eff - totalStake;
+
+      const effEl = document.getElementById('eff-' + leg.id);
+      const profEl = document.getElementById('prof-' + leg.id);
+      const rowEl = document.getElementById('row-' + leg.id);
+
+      if (effEl) effEl.textContent = eff.toFixed(3);
+      if (profEl) {
+        profEl.textContent = (profit >= 0 ? '+' : '') + profit.toFixed(2);
+        profEl.className = 'profit-val ' + (profit >= 0 ? 'pos' : 'neg');
+      }
+      if (rowEl) {
+        rowEl.className = 'row' + (profit < -0.005 ? ' loss-row' : '');
+      }
+    }
+
+    function updateSummaryOnly() {
+      legs.forEach(l => updateRowEffAndProfit(l));
+
+      const oddsPct = getOddsSurebetPct();
+      const badge = document.getElementById('roiBadge');
+
+      if (oddsPct === null) {
+        badge.textContent = '—';
+        badge.className = 'roi-badge warn';
+      } else {
+        badge.textContent = oddsPct.toFixed(2) + '%';
+        badge.className = 'roi-badge' + (oddsPct > 0 ? '' : (oddsPct > -2 ? ' warn' : ' neg'));
+      }
+    }
+
+    function render() {
+      const container = document.getElementById('legsContainer');
+      const totalStake = legs.reduce((s, x) => s + (x.stake || 0), 0);
+
+      container.innerHTML = legs.map(l => {
+        const eff = effectiveOdds(l);
+        const profit = (l.stake || 0) * eff - totalStake;
+        return `
+          <div id="row-${l.id}" class="row${profit < -0.005 ? ' loss-row' : ''}">
+            <div style="display:flex; align-items:center; gap:4px;">
+              ${legs.length > 2 ? `<button class="btn-del" onclick="removeLeg(${l.id})" title="Quitar">×</button>` : ''}
+              <input type="text" class="sel-name" value="${esc(l.sel)}" oninput="onTextField(${l.id}, 'sel', this.value)" placeholder="Selección" />
+            </div>
+            <div>
+              <input type="text" value="${esc(l.bookie)}" oninput="onTextField(${l.id}, 'bookie', this.value)" placeholder="Casa / Nota" />
+            </div>
+            <div>
+              <input type="text" inputmode="decimal" id="odds-${l.id}" value="${esc(l.oddsRaw)}" oninput="onOddsChange(${l.id}, this.value)" />
+            </div>
+            <div>
+              <input type="text" inputmode="decimal" id="comm-${l.id}" value="${esc(l.commRaw)}" oninput="onCommChange(${l.id}, this.value)" placeholder="0" />
+            </div>
+            <div id="eff-${l.id}" class="eff-odds">${eff.toFixed(3)}</div>
+            <div>
+              <input type="text" inputmode="decimal" id="stake-${l.id}" value="${esc(l.stakeRaw)}" oninput="onStakeChange(${l.id}, this.value)" />
+            </div>
+            <div class="center">
+              <input type="radio" name="fixedLeg" ${l.fixed ? 'checked' : ''} onclick="toggleFixed(${l.id})" title="Fijar esta apuesta" />
+            </div>
+            <div id="prof-${l.id}" class="profit-val ${profit >= 0 ? 'pos' : 'neg'}">${profit >= 0 ? '+' : ''}${profit.toFixed(2)}</div>
+          </div>
+        `;
+      }).join('');
+
+      updateSummaryOnly();
+    }
+
+    function copyText() {
+      const ev = document.getElementById('eventName').value.trim();
+      const lg = document.getElementById('leagueName').value.trim();
+      const curr = document.getElementById('currency').value;
+      const total = legs.reduce((s, x) => s + (x.stake || 0), 0);
+      const minProf = Math.min(...legs.map(l => (l.stake || 0) * effectiveOdds(l) - total));
+      const oddsPct = getOddsSurebetPct();
+      const pctStr = oddsPct !== null ? oddsPct.toFixed(2) + '%' : 'N/A';
+
+      const lines = [];
+      if (ev || lg) lines.push(`${ev}${lg ? ' (' + lg + ')' : ''} | Surebet: ${pctStr}`);
+      else lines.push(`Surebet: ${pctStr}`);
+      legs.forEach(l => {
+        const eff = effectiveOdds(l);
+        lines.push(`${l.sel}${l.bookie ? ' [' + l.bookie + ']' : ''} @ ${eff.toFixed(3)} -> ${fmtNum(l.stake)} ${curr}`);
+      });
+      lines.push(`Total: ${fmtNum(total)} ${curr} | Beneficio mín: ${minProf >= 0 ? '+' : ''}${minProf.toFixed(2)} ${curr}`);
+
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = 'Copiado';
+        setTimeout(() => btn.textContent = 'Copiar', 1200);
+      });
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    recalc(true);
+  </script>
+</body>
+</html>
