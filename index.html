@@ -13,7 +13,7 @@
       --bg-row-loss: #2a1419;
       --bg-input: #0b0e15;
       --border-subtle: #252d3f;
-      --border-gold: rgba(212, 175, 55, 0.35);
+      --border-gold: rgba(212, 175, 55, 0.38);
       --gold: #d4af37;
       --gold-light: #f3d576;
       --gold-dim: rgba(212, 175, 55, 0.14);
@@ -44,54 +44,64 @@
       margin: 0 auto;
       background: var(--bg-card);
       border: 1px solid var(--border-gold);
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
     }
 
-    /* Cabecera Corporativa VIP */
+    /* Cabecera Corporativa VIP con Logo de Mayor Presencia */
     .brand-bar {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      background: linear-gradient(90deg, #0d1018 0%, #171d2c 50%, #0d1018 100%);
+      gap: 12px;
+      padding: 14px 16px;
+      background:
+        radial-gradient(circle at 48px 50%, rgba(212, 175, 55, 0.16), transparent 42%),
+        linear-gradient(90deg, #0c0f17 0%, #171e2f 55%, #0c0f17 100%);
       border-bottom: 1px solid var(--border-gold);
     }
 
     .brand-id {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
       min-width: 0;
     }
 
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 1.5px solid var(--gold);
-      background: #0b0e15;
+    .logo-frame {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      padding: 2px;
+      background: linear-gradient(145deg, #f7df8b 0%, #b88b1e 55%, #6b4e0d 100%);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55), 0 0 18px rgba(212, 175, 55, 0.25);
       flex-shrink: 0;
-      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.25);
+    }
+
+    .brand-logo {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #090b10;
+      display: block;
     }
 
     .brand-fallback {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      border: 1.5px solid var(--gold);
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
       background: linear-gradient(135deg, #1f2738, #0c0f17);
       color: var(--gold-light);
       font-weight: 800;
-      font-size: 14px;
+      font-size: 20px;
       display: none;
       align-items: center;
       justify-content: center;
-      letter-spacing: 0.5px;
-      flex-shrink: 0;
+      letter-spacing: 1px;
     }
 
     .brand-text {
@@ -99,30 +109,30 @@
     }
 
     .brand-name {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 1px;
       text-transform: uppercase;
-      background: linear-gradient(90deg, #f5dc86 0%, #d4af37 60%, #b58d22 100%);
+      background: linear-gradient(90deg, #fff0b3 0%, #e0ba45 55%, #b88b1e 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.2;
     }
 
     .brand-sub {
-      font-size: 10px;
-      letter-spacing: 1.4px;
+      font-size: 11px;
+      letter-spacing: 1.8px;
       text-transform: uppercase;
-      color: var(--text-muted);
-      margin-top: 1px;
+      color: #cbd5e1;
+      margin-top: 4px;
+      font-weight: 600;
     }
 
     .top-actions {
       display: flex;
       gap: 6px;
       flex-shrink: 0;
+      align-self: flex-start;
     }
 
     /* Barra de Evento y Porcentaje */
@@ -391,9 +401,11 @@
       .cols-header { display: none; }
       .cell-label { display: block; }
 
-      .brand-bar { padding: 9px 10px; }
-      .brand-name { font-size: 12px; letter-spacing: 0.5px; }
-      .brand-sub { font-size: 9px; }
+      .brand-bar { padding: 12px; gap: 10px; }
+      .logo-frame { width: 58px; height: 58px; }
+      .brand-id { gap: 11px; }
+      .brand-name { font-size: 14px; letter-spacing: 0.6px; }
+      .brand-sub { font-size: 9.5px; letter-spacing: 1.2px; }
 
       .event-bar { padding: 8px 10px; gap: 8px; }
 
@@ -436,13 +448,26 @@
     <!-- Cabecera de Marca -->
     <div class="brand-bar">
       <div class="brand-id">
-        <img
-          src="Logo,2.0.jpg"
-          alt="YY Gambling & Associates"
-          class="brand-logo"
-          onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';"
-        />
-        <div id="logoFallback" class="brand-fallback">YY</div>
+        <div class="logo-frame">
+          <img
+            src="../Logo2,0.jpg"
+            alt="YY Gambling & Associates"
+            class="brand-logo"
+            data-step="0"
+            onerror="
+              const paths = ['./Logo2,0.jpg', '/Logo2,0.jpg', 'Logo2,0.jpg'];
+              const i = Number(this.dataset.step || 0);
+              if (i < paths.length) {
+                this.dataset.step = String(i + 1);
+                this.src = paths[i];
+              } else {
+                this.style.display = 'none';
+                document.getElementById('logoFallback').style.display = 'flex';
+              }
+            "
+          />
+          <div id="logoFallback" class="brand-fallback">YY</div>
+        </div>
         <div class="brand-text">
           <div class="brand-name">YY gambling &amp; associates</div>
           <div class="brand-sub">Private Arbitrage Desk</div>
