@@ -3,109 +3,408 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Surebet Calculator</title>
+  <title>YY Gambling & Associates | Arbitrage Desk</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-    body { margin: 0; padding: 8px; background: #e5ebf1; color: #1f2937; font-size: 13px; }
-    .box { max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    :root {
+      --bg-body: #090b10;
+      --bg-card: #11151f;
+      --bg-row: #161c29;
+      --bg-row-alt: #1a2130;
+      --bg-row-loss: #2a1419;
+      --bg-input: #0b0e15;
+      --border-subtle: #252d3f;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --gold: #d4af37;
+      --gold-light: #f3d576;
+      --gold-dim: rgba(212, 175, 55, 0.14);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.15);
+      --crimson: #f43f5e;
+      --crimson-bg: rgba(244, 63, 94, 0.16);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
 
-    /* Cabecera */
-    .top-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #3b6998; color: #fff; padding: 8px 10px; }
-    .roi-badge { background: #1c3f63; padding: 6px 10px; border-radius: 4px; font-weight: 800; font-size: 16px; white-space: nowrap; }
-    .roi-badge.neg { background: #991b1b; }
-    .roi-badge.warn { background: #92400e; }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px 8px;
+      background: radial-gradient(circle at top, #141a29 0%, var(--bg-body) 70%);
+      color: var(--text-main);
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    .box {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    }
+
+    /* Cabecera Corporativa VIP */
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, #0d1018 0%, #171d2c 50%, #0d1018 100%);
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .brand-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      background: #0b0e15;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.25);
+    }
+
+    .brand-fallback {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, #1f2738, #0c0f17);
+      color: var(--gold-light);
+      font-weight: 800;
+      font-size: 14px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #f5dc86 0%, #d4af37 60%, #b58d22 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Barra de Evento y Porcentaje */
+    .event-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #131824;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .roi-badge {
+      background: var(--emerald-bg);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.12);
+    }
+
+    .roi-badge.warn {
+      background: var(--gold-dim);
+      border-color: var(--border-gold);
+      color: var(--gold-light);
+      box-shadow: none;
+    }
+
+    .roi-badge.neg {
+      background: var(--crimson-bg);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fb7185;
+      box-shadow: none;
+    }
 
     .event-title {
-      flex: 1; min-width: 160px; height: 32px; padding: 4px 8px;
-      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.32);
-      color: #fff; border-radius: 4px; font-size: 13px; font-weight: 700;
+      flex: 1;
+      height: 34px;
+      padding: 4px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
     }
-    .event-title::placeholder { color: rgba(255,255,255,.78); font-weight: 400; }
 
-    .top-actions { display: flex; gap: 6px; }
+    .event-title::placeholder {
+      color: #64748b;
+      font-weight: 400;
+    }
 
     /* Encabezados Escritorio */
     .cols-header {
       display: grid;
-      grid-template-columns: 1fr 90px 115px 52px 95px;
-      gap: 8px; padding: 6px 10px 4px; font-size: 11px; color: #475569;
-      font-weight: 700; background: #f8fafc; border-bottom: 1px solid #cbd5e1;
+      grid-template-columns: 1fr 94px 120px 54px 102px;
+      gap: 8px;
+      padding: 7px 14px 5px;
+      font-size: 10px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+      background: #0e121b;
+      border-bottom: 1px solid var(--border-subtle);
     }
+
     .right { text-align: right; }
     .center { text-align: center; }
 
-    /* Filas */
+    /* Filas de Apuestas */
     .row {
       display: grid;
-      grid-template-columns: 1fr 90px 115px 52px 95px;
-      gap: 8px; align-items: center;
-      padding: 8px 10px; background: #dff2d8; border-bottom: 1px solid #bfdcb5;
+      grid-template-columns: 1fr 94px 120px 54px 102px;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 14px;
+      background: var(--bg-row);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.15s ease;
     }
-    .row:nth-child(even) { background: #eaf7e6; }
-    .row.loss-row { background: #fee2e2; border-bottom-color: #fecaca; }
 
-    .cell-label { display: none; font-size: 10px; font-weight: 700; color: #4b5563; text-transform: uppercase; margin-bottom: 2px; }
+    .row:nth-child(even) {
+      background: var(--bg-row-alt);
+    }
+
+    .row.loss-row {
+      background: var(--bg-row-loss);
+      border-bottom-color: rgba(244, 63, 94, 0.25);
+    }
+
+    .cell-label {
+      display: none;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
 
     input[type="text"] {
-      height: 32px; padding: 2px 8px; border: 1px solid #94a3b8; border-radius: 4px;
-      background: #fff; color: #111827; font-size: 13px; width: 100%;
+      height: 34px;
+      padding: 2px 9px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 13px;
+      width: 100%;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    input[type="text"][inputmode="decimal"] { text-align: right; font-weight: 700; }
-    input:focus { outline: 2px solid #2563eb; border-color: #2563eb; }
 
-    .sel-wrap { display: flex; align-items: center; gap: 4px; }
-    .sel-name { font-weight: 700; }
-    .profit-val { font-weight: 800; text-align: right; font-size: 14px; line-height: 32px; }
-    .profit-val.pos { color: #15803d; }
-    .profit-val.neg { color: #b91c1c; }
+    input[type="text"][inputmode="decimal"] {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
 
-    .fix-wrap { display: flex; align-items: center; justify-content: center; height: 32px; }
-    .fix-wrap input[type="radio"] { width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer; margin: 0; }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+    }
+
+    .sel-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sel-name {
+      font-weight: 600;
+    }
+
+    .profit-val {
+      font-weight: 800;
+      text-align: right;
+      font-size: 14px;
+      line-height: 34px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .profit-val.pos { color: #34d399; }
+    .profit-val.neg { color: #fb7185; }
+
+    .fix-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+    }
+
+    .fix-wrap input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+      cursor: pointer;
+      margin: 0;
+    }
 
     .btn-del {
-      background: rgba(0,0,0,.06); border: none; border-radius: 3px; color: #475569;
-      cursor: pointer; font-weight: 700; font-size: 15px; width: 24px; height: 30px; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      width: 26px;
+      height: 32px;
+      flex-shrink: 0;
+      transition: all 0.15s;
     }
-    .btn-del:hover { color: #dc2626; background: rgba(220,38,38,.12); }
+
+    .btn-del:hover {
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.12);
+    }
 
     /* Barra inferior */
     .bottom-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 9px 10px; background: #dde4ec;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: #0d111a;
+      border-top: 1px solid var(--border-gold);
     }
-    .ctrl-group { display: flex; align-items: center; gap: 6px; }
-    .auto-lbl { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: #1e293b; cursor: pointer; user-select: none; }
-    .auto-lbl input[type="checkbox"] { width: 17px; height: 17px; accent-color: #2563eb; margin: 0; }
 
-    .small-num { width: 66px !important; }
-    .total-num { width: 105px !important; }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .auto-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--gold-light);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .auto-lbl input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--gold);
+      margin: 0;
+    }
+
+    .small-num { width: 68px !important; }
+    .total-num { width: 112px !important; }
 
     button.btn {
-      height: 32px; padding: 0 11px; border: 1px solid #94a3b8; border-radius: 4px;
-      background: #fff; color: #1e293b; font-weight: 700; font-size: 12px; cursor: pointer;
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid var(--border-gold);
+      border-radius: 6px;
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    button.btn:active { transform: translateY(1px); }
-    button.btn.primary { background: #2563eb; border-color: #1d4ed8; color: #fff; }
-    button.btn.top-btn { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.35); color: #fff; }
+
+    button.btn:hover {
+      background: rgba(212, 175, 55, 0.2);
+    }
+
+    button.btn:active {
+      transform: translateY(1px);
+    }
+
+    button.btn.primary {
+      background: linear-gradient(135deg, #e5c158 0%, #c59b27 100%);
+      border-color: #f3d576;
+      color: #0b0e15;
+      font-weight: 800;
+    }
+
+    button.btn.primary:hover {
+      filter: brightness(1.06);
+    }
 
     /* Móvil (<= 640px) */
     @media (max-width: 640px) {
-      body { padding: 4px; }
+      body { padding: 6px; }
       .cols-header { display: none; }
       .cell-label { display: block; }
 
-      .event-title { order: 3; width: 100%; flex-basis: 100%; }
-      .top-actions { margin-left: auto; }
+      .brand-bar { padding: 9px 10px; }
+      .brand-name { font-size: 12px; letter-spacing: 0.5px; }
+      .brand-sub { font-size: 9px; }
+
+      .event-bar { padding: 8px 10px; gap: 8px; }
 
       .row {
         grid-template-columns: repeat(6, 1fr);
-        gap: 6px;
-        padding: 9px 8px;
-        border-bottom: 2px solid #b5d4aa;
+        gap: 8px 6px;
+        padding: 10px;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.22);
       }
-      .row.loss-row { border-bottom-color: #fca5a5; }
 
-      /* Fila 1: Nombre/Selección (4 cols) + Cuota (2 cols) */
+      /* Fila 1: Selección (4 cols) + Cuota (2 cols) */
       .c-sel  { grid-column: span 4; }
       .c-odds { grid-column: span 2; }
 
@@ -115,15 +414,18 @@
       .c-prof  { grid-column: span 2; text-align: right; }
 
       .c-prof .profit-val {
-        background: rgba(255,255,255,.65);
-        border-radius: 4px;
-        padding: 0 6px;
+        background: rgba(0, 0, 0, 0.28);
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        padding: 0 8px;
+        height: 36px;
+        line-height: 34px;
       }
 
-      input[type="text"], button.btn { height: 34px; font-size: 14px; }
-      .fix-wrap { height: 34px; }
+      input[type="text"], button.btn { height: 36px; font-size: 14px; }
+      .fix-wrap { height: 36px; }
 
-      .bottom-bar { flex-direction: column; align-items: stretch; }
+      .bottom-bar { flex-direction: column; align-items: stretch; padding: 10px; }
       .ctrl-group { justify-content: space-between; width: 100%; }
       .total-num { flex: 1; width: auto !important; }
     }
@@ -131,19 +433,37 @@
 </head>
 <body>
   <div class="box">
-    <!-- Cabecera -->
-    <div class="top-bar">
+    <!-- Cabecera de Marca -->
+    <div class="brand-bar">
+      <div class="brand-id">
+        <img
+          src="Logo,2.0.jpg"
+          alt="YY Gambling & Associates"
+          class="brand-logo"
+          onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';"
+        />
+        <div id="logoFallback" class="brand-fallback">YY</div>
+        <div class="brand-text">
+          <div class="brand-name">YY gambling &amp; associates</div>
+          <div class="brand-sub">Private Arbitrage Desk</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn" onclick="addLeg()">+ Vía</button>
+        <button class="btn" onclick="copyText()" id="copyBtn">Copiar</button>
+      </div>
+    </div>
+
+    <!-- Porcentaje por Cuotas y Nombre del Evento -->
+    <div class="event-bar">
       <div id="roiBadge" class="roi-badge" title="Porcentaje calculado a partir de las cuotas">0.00%</div>
       <input type="text" id="eventName" class="event-title" placeholder="Nombre del evento / operación" />
-      <div class="top-actions">
-        <button class="btn top-btn" onclick="addLeg()">+ Vía</button>
-        <button class="btn top-btn" onclick="copyText()" id="copyBtn">Copiar</button>
-      </div>
     </div>
 
     <!-- Encabezados Escritorio -->
     <div class="cols-header">
-      <div>Nombre / Selección</div>
+      <div>Selección</div>
       <div class="right">Cuota</div>
       <div class="right">Apuesta</div>
       <div class="center">Fijar</div>
@@ -160,14 +480,14 @@
           <input type="checkbox" id="autoBalance" checked onchange="onAutoChange()" />
           Auto
         </label>
-        <div style="display:flex; align-items:center; gap:5px;">
-          <span style="font-weight:700; color:#334155;">Redondear a:</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="ctrl-text">Redondear a:</span>
           <input type="text" inputmode="decimal" id="roundStep" class="small-num" value="1" oninput="onRoundInput()" />
         </div>
       </div>
 
       <div class="ctrl-group">
-        <span style="font-weight:700; color:#334155;">Total:</span>
+        <span class="ctrl-text">Total:</span>
         <input type="text" inputmode="decimal" id="totalStake" class="total-num" value="1000" oninput="onTotalInput()" />
         <button class="btn primary" onclick="forceBalance()">Igualar</button>
       </div>
@@ -385,7 +705,7 @@
         return `
           <div id="row-${l.id}" class="row${profit < -0.005 ? ' loss-row' : ''}">
             <div class="c-sel">
-              <div class="cell-label">Nombre / Selección</div>
+              <div class="cell-label">Selección</div>
               <div class="sel-wrap">
                 ${legs.length > 2 ? `<button class="btn-del" onclick="removeLeg(${l.id})" title="Quitar">×</button>` : ''}
                 <input type="text" class="sel-name" value="${esc(l.sel)}" oninput="onSelChange(${l.id}, this.value)" placeholder="Selección" />
@@ -427,9 +747,10 @@
       const oddsPct = getOddsSurebetPct();
       const pctStr = oddsPct !== null ? oddsPct.toFixed(2) + '%' : 'N/A';
 
-      const lines = [ev ? `${ev} | ${pctStr}` : `Surebet: ${pctStr}`];
+      const header = ev ? `YY Gambling & Associates | ${ev} (${pctStr})` : `YY Gambling & Associates | Surebet: ${pctStr}`;
+      const lines = [header];
       legs.forEach(l => {
-        lines.push(`${l.sel} @ ${l.oddsRaw} -> ${fmtNum(l.stake)}`);
+        lines.push(`• ${l.sel} @ ${l.oddsRaw} → ${fmtNum(l.stake)}`);
       });
       lines.push(`Total: ${fmtNum(total)} | Beneficio: ${minProf >= 0 ? '+' : ''}${minProf.toFixed(2)}`);
 
